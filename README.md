@@ -106,6 +106,10 @@ The decode routine reads a 20-byte IPv4 base header and extracts its 13 fields i
 
 Some fields share a byte, such as Version and IHL in the first byte, and DSCP and ECN in the second byte. The Flags and Fragment Offset fields also share two bytes, requiring bit shifting and masking to extract them separately.
 
+**Encode subsystem (`encode.asm`)**
+The encode routine builds a 20-byte IPv4 base header from the ipv4_fields structure. Multi-byte values are written in network byte order, and fields that share bytes must be packed together. The checksum is computed from the completed header rather than copied from the structure.
+
+Version and IHL share byte 0, DSCP and ECN share byte 1, and Flags and Fragment Offset share bytes 6-7.
 
 ### Solution architecture
 
@@ -130,6 +134,26 @@ The routine uses pusha and popa to preserve general-purpose registers, follows t
 
 The decode implementation was completed and tested against the provided IPv4 header fixtures. An additional fixture, edge_dscp_ecn.bin, was added to exercise the extraction of mixed DSCP and ECN values and verify that the two fields are correctly separated from the same byte.
 
+**Encode subsystem (`encode.asm`)**
+The encode routine is implemented in encode.asm and follows the 32-bit cdecl calling convention. It receives two arguments: a pointer to the input structure and a pointer to the 20-byte output header.
+
+The routine packs fields that share bytes and writes multi-byte values in big-endian order. The header bytes contain:
+
+Bytes 0-1: Version, IHL, DSCP, and ECN.
+
+Bytes 2-5: Total Length and Identification.
+
+Bytes 6-7: Flags and Fragment Offset.
+
+Bytes 8-9: TTL and Protocol.
+
+Bytes 10-11: Header Checksum.
+
+Bytes 12-15: Source Address.
+
+Bytes 16-19: Destination Address.
+
+The checksum bytes are set to zero before the routine calls ip_checksum over the completed 20-byte header. The returned checksum is stored in network byte order. The routine uses pusha and popa to preserve general-purpose registers, follows the stack frame established with enter and leave, and returns 0.
 
 ### Timeline
 
