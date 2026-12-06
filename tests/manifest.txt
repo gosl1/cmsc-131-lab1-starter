@@ -16,3 +16,7 @@ sample05 valid
 edge_dscp_ecn.bin valid
 bad01 invalid
 ck_fold_twice valid
+encode_len20 valid
+encode_len65535_ttl255 valid
+encode_ttl1 valid
+encode_dscp63_ecn3 valid
