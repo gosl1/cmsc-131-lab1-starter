@@ -1,12 +1,6 @@
 ;
 ; checksum.asm - the one's complement internet checksum.
 ;
-; This is your starting point. It assembles and links as-is, so the build
-; works before you write any code. Right now it always returns 0, which
-; makes every header decode as VALID. The decode path sums the header as it
-; stands and tests for zero, so a routine that returns 0 says "valid" for
-; everything. Your job is to replace that with the sum described below.
-;
 ; The contract, from driver.c:
 ;
 ;       int len                   [ebp+12]
