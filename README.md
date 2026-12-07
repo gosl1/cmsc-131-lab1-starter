@@ -207,8 +207,7 @@ did about it.
 
 ### Known issues
 
-- **`edge_dscp_ecn.bin` failed the decode pass.** `make check` reported 1 differing check although renpkt printed the right fields. Cause: `tests/expected/edge_dscp_ecn.bin.out` had no newline after its last line. `--strip-trailing-cr` ignores a carriage return but not a missing newline. Fix: end the file with a newline.
-- **`edge_dscp_ecn.bin.bin` has a doubled suffix.** The manifest names it `edge_dscp_ecn.bin` because run_tests.sh appends `.bin`. It works, but the name is misleading.
+Issues cleared. 
 
 ### Quirks
 
