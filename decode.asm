@@ -1,10 +1,8 @@
 ;
 ; decode.asm - extract every field from a 20-byte IPv4 header.
 ;
-; This is your starting point. It assembles and links as-is, so the build
-; works before you write any code. Right now it stores nothing, so renpkt
-; prints the zeros driver.c put in the struct. Your job is to replace that
-; with the extraction described below.
+; The routine extracts fields from a 20-byte IPv4 base header and stores
+; them in the struct supplied by the C driver.
 ;
 ; The contract, from driver.c:
 ;
@@ -40,27 +38,6 @@ segment .text
 _decode_header:
         enter   0,0
         pusha
-
-        ;
-        ; TODO: read the header and fill the struct.
-        ;
-        ; The field-by-field layout is the table in the manual. The notes
-        ; that matter before you start:
-        ;
-        ;   * Every multi-byte field is big-endian, so load it byte by byte
-        ;     and recombine. A single 16-bit load gives you the bytes
-        ;     reversed.
-        ;   * The fragment offset straddles a byte boundary. Its top five
-        ;     bits live in byte 6 and its bottom eight in byte 7. Combine
-        ;     both bytes into one word first, then shift and mask.
-        ;   * The flags are the top three bits of the same word.
-        ;   * Read and store the checksum field like any other field.
-        ;     ip_checksum computes the VALID line separately.
-        ;   * src and dst are four single-byte stores each. No shifting.
-        ;
-        ; Nothing here reads the file or prints. This routine only fills
-        ; the struct, and driver.c does the rest.
-        ;
 
         ; Arguments:
         ; [EBP+8]  = hdr

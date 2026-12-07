@@ -102,9 +102,7 @@ Keep each part short. Update it when the plan changes.
 ### Problem analysis
 
 **Decode subsystem (`decode.asm`)**
-The decode routine reads a 20-byte IPv4 base header and extracts its 13 fields into the ipv4_fields structure provided by the C driver. Since IPv4 stores multi-byte fields in network byte order (big-endian), these values must be reconstructed correctly when reading the header bytes.
-
-Some fields share a byte, such as Version and IHL in the first byte, and DSCP and ECN in the second byte. The Flags and Fragment Offset fields also share two bytes, requiring bit shifting and masking to extract them separately.
+The decoder reads the fixed 20-byte IPv4 base header and fills the driver's `ipv4_fields` structure. IPv4 stores multi-byte values in network byte order (big-endian), so the decoder combines the high byte before the low byte. Version and IHL share byte 0; DSCP and ECN share byte 1; and the three flag bits share bytes 6–7 with the 13-bit fragment offset. Those fields must be separated with shifts and masks without losing boundary bits. Addresses are copied as individual octets. Checksum validity is calculated separately over the complete header, including the checksum field: a valid header's one's-complement sum returns zero. The decoder only handles the base header; IPv4 options are outside this lab's scope.
 
 **Encode subsystem (`encode.asm`)**
 The encode routine builds a 20-byte IPv4 base header from the ipv4_fields structure. Multi-byte values are written in network byte order, and fields that share bytes must be packed together. The checksum is computed from the completed header rather than copied from the structure.
@@ -132,7 +130,7 @@ Offsets 48–51: Destination Address.
 
 The routine uses pusha and popa to preserve general-purpose registers, follows the stack frame established with enter and leave, and returns with the stack balanced.
 
-The decode implementation was completed and tested against the provided IPv4 header fixtures. An additional fixture, edge_dscp_ecn.bin, was added to exercise the extraction of mixed DSCP and ECN values and verify that the two fields are correctly separated from the same byte.
+The decoder is tested with a mixed DSCP/ECN fixture, MF-only and DF+MF flag fixtures, valid sample headers, and a header with a bad checksum. The valid headers are also included in the decode/encode round-trip contract test.
 
 **Encode subsystem (`encode.asm`)**
 The encode routine is implemented in encode.asm and follows the 32-bit cdecl calling convention. It receives two arguments: a pointer to the input structure and a pointer to the 20-byte output header.

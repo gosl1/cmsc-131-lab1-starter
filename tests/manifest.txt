@@ -13,7 +13,9 @@ sample02 valid
 sample03 valid
 sample04 valid
 sample05 valid
-edge_dscp_ecn.bin valid
+dec_dscp_ecn valid
+dec_mf_only valid
+dec_df_mf valid
 bad01 invalid
 ck_fold_twice valid
 encode_len20 valid
